@@ -1047,10 +1047,8 @@ void ColladaParser::ReadCameraLibrary(XmlNode &node) {
             // create an entry and store it in the library under its ID
             Camera &cam = mCameraLibrary[id];
             std::string name;
-            if (!XmlParser::getStdStrAttribute(currentNode, "name", name)) {
-                continue;
-            }
-            if (!name.empty()) {
+            // The name is optional.
+            if (XmlParser::getStdStrAttribute(currentNode, "name", name) && !name.empty()) {
                 cam.mName = name;
             }
             ReadCamera(currentNode, cam);
