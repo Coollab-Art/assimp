@@ -174,6 +174,7 @@ SET( Common_SRCS
   Common/BaseProcess.cpp
   Common/BaseProcess.h
   Common/Importer.h
+  Common/PlacementMetadata.h
   Common/ScenePrivate.h
   Common/PostStepRegistry.cpp
   Common/ImporterRegistry.cpp

@@ -45,6 +45,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "ColladaLoader.h"
 #include "ColladaParser.h"
+#include "Common/PlacementMetadata.h"
 #include <assimp/ColladaMetaData.h>
 #include <assimp/CreateAnimMesh.h>
 #include <assimp/ParsingUtils.h>
@@ -381,6 +382,7 @@ void ColladaLoader::BuildLightsForNode(const ColladaParser &pParser, const Node 
         }
 
         // add to light list
+        AddPlacementMetadata(*pTarget, AI_METADATA_PLACED_LIGHT_PREFIX, mLights.size());
         mLights.push_back(out);
     }
 }
@@ -436,6 +438,7 @@ void ColladaLoader::BuildCamerasForNode(const ColladaParser &pParser, const Node
         out->mHorizontalFOV = AI_DEG_TO_RAD(out->mHorizontalFOV);
 
         // add to camera list
+        AddPlacementMetadata(*pTarget, AI_METADATA_PLACED_CAMERA_PREFIX, mCameras.size());
         mCameras.push_back(out);
     }
 }

@@ -52,6 +52,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "FBXParser.h"
 #include "FBXProperties.h"
 #include "FBXUtil.h"
+#include "Common/PlacementMetadata.h"
 
 #include <assimp/MathFunctions.h>
 #include <assimp/StringComparison.h>
@@ -348,11 +349,11 @@ void FBXConverter::ConvertNodes(uint64_t id, aiNode *parent, aiNode *root_node, 
             ConvertNodes(model->ID(), last_parent, root_node, new_abs_transform);
 
             if (doc.Settings().readLights) {
-                ConvertLights(*model, node_name);
+                ConvertLights(*model, *nodes_chain.back().mNode);
             }
 
             if (doc.Settings().readCameras) {
-                ConvertCameras(*model, node_name);
+                ConvertCameras(*model, *nodes_chain.back().mNode);
             }
 
             nodes.push_back(std::move(nodes_chain.front()));
@@ -372,22 +373,24 @@ void FBXConverter::ConvertNodes(uint64_t id, aiNode *parent, aiNode *root_node, 
     }
 }
 
-void FBXConverter::ConvertLights(const Model &model, const std::string &orig_name) {
+void FBXConverter::ConvertLights(const Model &model, aiNode &node) {
     const std::vector<const NodeAttribute *> &node_attrs = model.GetAttributes();
     for (const NodeAttribute *attr : node_attrs) {
         const Light *const light = dynamic_cast<const Light *>(attr);
         if (light) {
-            ConvertLight(*light, orig_name);
+            AddPlacementMetadata(node, AI_METADATA_PLACED_LIGHT_PREFIX, lights.size());
+            ConvertLight(*light, node.mName.C_Str());
         }
     }
 }
 
-void FBXConverter::ConvertCameras(const Model &model, const std::string &orig_name) {
+void FBXConverter::ConvertCameras(const Model &model, aiNode &node) {
     const std::vector<const NodeAttribute *> &node_attrs = model.GetAttributes();
     for (const NodeAttribute *attr : node_attrs) {
         const Camera *const cam = dynamic_cast<const Camera *>(attr);
         if (cam) {
-            ConvertCamera(*cam, orig_name);
+            AddPlacementMetadata(node, AI_METADATA_PLACED_CAMERA_PREFIX, cameras.size());
+            ConvertCamera(*cam, node.mName.C_Str());
         }
     }
 }

@@ -43,6 +43,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "glTF2Importer.h"
 #include "glTF2Asset.h"
+#include "Common/PlacementMetadata.h"
 #include "PostProcessing/MakeVerboseFormat.h"
 
 #if !defined(ASSIMP_BUILD_NO_EXPORT)
@@ -1303,10 +1304,12 @@ aiNode *glTF2Importer::ImportNode(glTF2::Asset &r, glTF2::Ref<glTF2::Node> &ptr)
 
         if (node.camera) {
             mScene->mCameras[node.camera.GetIndex()]->mName = ainode->mName;
+            AddPlacementMetadata(*ainode, AI_METADATA_PLACED_CAMERA_PREFIX, node.camera.GetIndex());
         }
 
         if (node.light) {
             mScene->mLights[node.light.GetIndex()]->mName = ainode->mName;
+            AddPlacementMetadata(*ainode, AI_METADATA_PLACED_LIGHT_PREFIX, node.light.GetIndex());
 
             // range is optional - see https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_lights_punctual
             // it is added to meta data of parent node, because there is no other place to put it

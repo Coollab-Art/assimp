@@ -66,4 +66,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /// Not all formats add this metadata.
 #define AI_METADATA_SOURCE_COPYRIGHT "SourceAsset_Copyright"
 
+/// Node metadata, one entry per light the node places: this prefix, then the light's index in
+/// aiScene::mLights. A light is otherwise only known by the name of its node, which another node
+/// may share. The glTF2, FBX and Collada importers add it.
+#define AI_METADATA_PLACED_LIGHT_PREFIX "PlacedLight_"
+
+/// As AI_METADATA_PLACED_LIGHT_PREFIX, for a camera and its index in aiScene::mCameras.
+#define AI_METADATA_PLACED_CAMERA_PREFIX "PlacedCamera_"
+
 #endif
