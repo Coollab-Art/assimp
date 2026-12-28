@@ -367,8 +367,9 @@ aiNode *COBImporter::BuildNodes(const Node &root, const Scene &scin, aiScene *fi
         outlight->mName.Set(ndlight.name);
         outlight->mColorDiffuse = outlight->mColorAmbient = outlight->mColorSpecular = ndlight.color;
 
-        outlight->mAngleOuterCone = AI_DEG_TO_RAD(ndlight.angle);
-        outlight->mAngleInnerCone = AI_DEG_TO_RAD(ndlight.inner_angle);
+        // Taken to be between opposite sides of the cone.
+        outlight->mAngleOuterCone = 0.5f * AI_DEG_TO_RAD(ndlight.angle);
+        outlight->mAngleInnerCone = 0.5f * AI_DEG_TO_RAD(ndlight.inner_angle);
 
         // XXX
         outlight->mType = ndlight.ltype == Light::SPOT ? aiLightSource_SPOT : aiLightSource_DIRECTIONAL;

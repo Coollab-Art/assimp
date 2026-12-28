@@ -1135,8 +1135,9 @@ aiLight *BlenderImporter::ConvertLight(const Scene & /*in*/, const Object *obj, 
         out->mDirection = aiVector3D(0.f, 0.f, -1.f);
         out->mUp = aiVector3D(0.f, 1.f, 0.f);
 
-        out->mAngleInnerCone = lamp->spotsize * (1.0f - lamp->spotblend);
-        out->mAngleOuterCone = lamp->spotsize;
+        // spotsize is between opposite sides of the cone.
+        out->mAngleOuterCone = 0.5f * lamp->spotsize;
+        out->mAngleInnerCone = out->mAngleOuterCone * (1.0f - lamp->spotblend);
         break;
     case Lamp::Type_Sun:
         out->mType = aiLightSource_DIRECTIONAL;

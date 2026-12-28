@@ -62,6 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 #include <assimp/DefaultLogger.hpp>
+#include <cmath>
 #include <assimp/IOSystem.hpp>
 
 using namespace Assimp;
@@ -1259,7 +1260,7 @@ void IRRImporter::InternReadFile(const std::string &pFile, aiScene *pScene, IOSy
     for (aiCamera *cam : cameras) {
         // screen aspect could be missing
         if (cam->mAspect) {
-            cam->mHorizontalFOV *= cam->mAspect;
+            cam->mHorizontalFOV = 2.f * std::atan(std::tan(cam->mHorizontalFOV * 0.5f) * cam->mAspect);
         } else {
             ASSIMP_LOG_WARN("IRR: Camera aspect is not given, can't compute horizontal FOV");
         }

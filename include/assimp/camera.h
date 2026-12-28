@@ -137,13 +137,15 @@ struct aiCamera {
 
     /** Horizontal field of view angle, in radians.
      *
-     *  The field of view angle is the angle between the center
-     *  line of the screen and the left or right border.
+     *  The field of view angle is the full one, between the left
+     *  and the right border of the screen. Where the file gives the
+     *  vertical one and no aspect ratio, it is that one, mAspect 0.
      *  The default value is 1/4PI.
      */
     float mHorizontalFOV;
 
-    /** Distance of the near clipping plane from the camera.
+    /** Distance of the near clipping plane from the camera, in
+     *  scene units, as the far one's.
      *
      * The value may not be 0.f (for arithmetic reasons to prevent
      * a division through zero). The default value is 0.1f.

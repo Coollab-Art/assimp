@@ -215,17 +215,19 @@ struct aiLight {
     /** Inner angle of a spot light's light cone.
      *
      *  The spot light has maximum influence on objects inside this
-     *  angle. The angle is given in radians. It is 2PI for point
-     *  lights and undefined for directional lights.
+     *  angle. The angle is given in radians, from the axis of the cone
+     *  to its side. It is 2PI for point lights and undefined for
+     *  directional lights.
      */
     float mAngleInnerCone;
 
     /** Outer angle of a spot light's light cone.
      *
      *  The spot light does not affect objects outside this angle.
-     *  The angle is given in radians. It is 2PI for point lights and
-     *  undefined for directional lights. The outer angle must be
-     *  greater than or equal to the inner angle.
+     *  The angle is given in radians, from the axis of the cone to its
+     *  side. It is 2PI for point lights and undefined for directional
+     *  lights. The outer angle must be greater than or equal to the
+     *  inner angle.
      *  It is assumed that the application uses a smooth
      *  interpolation between the inner and the outer cone of the
      *  spot light.

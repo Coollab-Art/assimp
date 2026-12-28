@@ -404,6 +404,9 @@ void ASEImporter::BuildCameras() {
             out->mClipPlaneNear = (in.mNear ? in.mNear : 0.1f);
             out->mHorizontalFOV = in.mFOV;
 
+            // As a light, it looks along the negative Z of its node.
+            out->mLookAt = aiVector3D(0.f, 0.f, -1.f);
+
             out->mName.Set(in.mName);
         }
     }
@@ -429,8 +432,9 @@ void ASEImporter::BuildLights() {
             switch (in.mLightType) {
             case ASE::Light::TARGET:
                 out->mType = aiLightSource_SPOT;
-                out->mAngleInnerCone = AI_DEG_TO_RAD(in.mAngle);
-                out->mAngleOuterCone = (in.mFalloff ? AI_DEG_TO_RAD(in.mFalloff) : out->mAngleInnerCone);
+                // The file's angles are between opposite sides of the cone.
+                out->mAngleInnerCone = 0.5f * AI_DEG_TO_RAD(in.mAngle);
+                out->mAngleOuterCone = (in.mFalloff ? 0.5f * AI_DEG_TO_RAD(in.mFalloff) : out->mAngleInnerCone);
                 break;
 
             case ASE::Light::DIRECTIONAL:

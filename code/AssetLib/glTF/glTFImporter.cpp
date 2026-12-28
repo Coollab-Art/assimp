@@ -55,6 +55,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <assimp/importerdesc.h>
 #include <assimp/scene.h>
 #include <assimp/DefaultLogger.hpp>
+#include <cmath>
 
 using namespace Assimp;
 using namespace glTF;
@@ -470,15 +471,18 @@ void glTFImporter::ImportCameras(Asset &r) const {
         const Camera &cam = r.cameras[i];
         mScene->mCameras[i] = new aiCamera();
         const auto aiCameraPtr = mScene->mCameras[i];
+        // cameras point in -Z by default, rest is specified in node transform
+        aiCameraPtr->mLookAt = aiVector3D(0.f, 0.f, -1.f);
         if (cam.type == Camera::Perspective) {
             aiCameraPtr->mAspect = cam.perspective.aspectRatio;
-            aiCameraPtr->mHorizontalFOV = cam.perspective.yfov * ((aiCameraPtr->mAspect == 0.f) ? 1.f : aiCameraPtr->mAspect);
+            aiCameraPtr->mHorizontalFOV = 2.0f * std::atan(std::tan(cam.perspective.yfov * 0.5f) * ((aiCameraPtr->mAspect == 0.f) ? 1.f : aiCameraPtr->mAspect));
             aiCameraPtr->mClipPlaneFar = cam.perspective.zfar;
             aiCameraPtr->mClipPlaneNear = cam.perspective.znear;
         } else {
             aiCameraPtr->mClipPlaneFar = cam.ortographic.zfar;
             aiCameraPtr->mClipPlaneNear = cam.ortographic.znear;
             aiCameraPtr->mHorizontalFOV = 0.0;
+            aiCameraPtr->mOrthographicWidth = cam.ortographic.xmag;
             aiCameraPtr->mAspect = 1.0f;
             if (0.f != cam.ortographic.ymag) {
                 aiCameraPtr->mAspect = cam.ortographic.xmag / cam.ortographic.ymag;
@@ -499,6 +503,8 @@ void glTFImporter::ImportLights(Asset &r) const {
         Light &l = r.lights[i];
 
         aiLight *ail = mScene->mLights[i] = new aiLight();
+        // lights point in -Z by default, rest is specified in node transform
+        ail->mDirection = aiVector3D(0.f, 0.f, -1.f);
 
         switch (l.type) {
         case Light::Type_directional:

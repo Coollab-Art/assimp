@@ -184,6 +184,13 @@ void ColladaLoader::InternReadFile(const std::string &pFile, aiScene *pScene, IO
                 0, parser.mUnitSize, 0, 0,
                 0, 0, parser.mUnitSize, 0,
                 0, 0, 0, 1);
+
+        // No node scales the lengths of a camera.
+        for (aiCamera *camera : mCameras) {
+            camera->mClipPlaneNear *= parser.mUnitSize;
+            camera->mClipPlaneFar *= parser.mUnitSize;
+            camera->mOrthographicWidth *= parser.mUnitSize;
+        }
     }
 
     if (!ignoreUpDirection) {
@@ -379,6 +386,10 @@ void ColladaLoader::BuildLightsForNode(const ColladaParser &pParser, const Node 
             } else {
                 out->mAngleOuterCone = AI_DEG_TO_RAD(srcLight->mOuterAngle);
             }
+
+            // The file's angles are between opposite sides of the cone.
+            out->mAngleInnerCone *= 0.5f;
+            out->mAngleOuterCone *= 0.5f;
         }
 
         // add to light list
@@ -399,11 +410,6 @@ void ColladaLoader::BuildCamerasForNode(const ColladaParser &pParser, const Node
         }
         const Collada::Camera *srcCamera = &srcCameraIt->second;
 
-        // orthographic cameras not yet supported in Assimp
-        if (srcCamera->mOrtho) {
-            ASSIMP_LOG_WARN("Collada: Orthographic cameras are not supported.");
-        }
-
         // now fill our ai data structure
         auto *out = new aiCamera();
         out->mName = pTarget->mName;
@@ -421,21 +427,33 @@ void ColladaLoader::BuildCamerasForNode(const ColladaParser &pParser, const Node
             out->mAspect = srcCamera->mAspect;
         }
 
-        if (srcCamera->mHorFov != 10e10f) {
-            out->mHorizontalFOV = srcCamera->mHorFov;
-
-            if (srcCamera->mVerFov != 10e10f && srcCamera->mAspect == 10e10f) {
-                out->mAspect = std::tan(AI_DEG_TO_RAD(srcCamera->mHorFov)) /
-                               std::tan(AI_DEG_TO_RAD(srcCamera->mVerFov));
+        const bool hasHorizontal = srcCamera->mHorFov != 10e10f;
+        const bool hasVertical = srcCamera->mVerFov != 10e10f;
+        if (srcCamera->mOrtho) {
+            // Its extents were read as angles: xmag and ymag, half the width and the height seen.
+            out->mHorizontalFOV = 0.f;
+            if (hasHorizontal) {
+                out->mOrthographicWidth = srcCamera->mHorFov;
+                if (hasVertical && srcCamera->mAspect == 10e10f && srcCamera->mVerFov != 0.f) {
+                    out->mAspect = srcCamera->mHorFov / srcCamera->mVerFov;
+                }
+            } else if (hasVertical) {
+                out->mOrthographicWidth = srcCamera->mVerFov * (out->mAspect == 0.f ? 1.f : out->mAspect);
+            } else {
+                out->mOrthographicWidth = 1.f;
             }
+        } else if (hasHorizontal) {
+            // Collada uses degrees, we use radians
+            out->mHorizontalFOV = AI_DEG_TO_RAD(srcCamera->mHorFov);
 
-        } else if (srcCamera->mAspect != 10e10f && srcCamera->mVerFov != 10e10f) {
-            out->mHorizontalFOV = 2.0f * AI_RAD_TO_DEG(std::atan(srcCamera->mAspect *
-                                                                 std::tan(AI_DEG_TO_RAD(srcCamera->mVerFov) * 0.5f)));
+            if (hasVertical && srcCamera->mAspect == 10e10f) {
+                out->mAspect = std::tan(AI_DEG_TO_RAD(srcCamera->mHorFov) * 0.5f) /
+                               std::tan(AI_DEG_TO_RAD(srcCamera->mVerFov) * 0.5f);
+            }
+        } else if (hasVertical) {
+            out->mHorizontalFOV = 2.0f * std::atan((out->mAspect == 0.f ? 1.f : out->mAspect) *
+                                                   std::tan(AI_DEG_TO_RAD(srcCamera->mVerFov) * 0.5f));
         }
-
-        // Collada uses degrees, we use radians
-        out->mHorizontalFOV = AI_DEG_TO_RAD(out->mHorizontalFOV);
 
         // add to camera list
         AddPlacementMetadata(*pTarget, AI_METADATA_PLACED_CAMERA_PREFIX, mCameras.size());

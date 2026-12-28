@@ -53,6 +53,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <assimp/qnan.h>
 #include <assimp/scene.h>
 #include <assimp/DefaultLogger.hpp>
+#include <cmath>
 #include <assimp/IOSystem.hpp>
 #include <memory>
 
@@ -906,7 +907,7 @@ void NFFImporter::InternReadFile(const std::string &file, aiScene *pScene, IOSys
                 AI_NFF_PARSE_TRIPLE(camUp);
                 hasCam = true;
             }
-            // 'angle' - (half?) camera field of view
+            // 'angle' - camera field of view, between the top and the bottom borders
             else if (TokenMatch(sz, "angle", 5)) {
                 AI_NFF_PARSE_FLOAT(angle);
                 hasCam = true;
@@ -980,7 +981,6 @@ void NFFImporter::InternReadFile(const std::string &file, aiScene *pScene, IOSys
         aiCamera *c = pScene->mCameras[0] = new aiCamera;
 
         c->mName = nd->mName; // make sure the names are identical
-        c->mHorizontalFOV = AI_DEG_TO_RAD(angle);
         c->mLookAt = camLookAt - camPos;
         c->mPosition = camPos;
         c->mUp = camUp;
@@ -988,6 +988,8 @@ void NFFImporter::InternReadFile(const std::string &file, aiScene *pScene, IOSys
         // If the resolution is not specified in the file, we
         // need to set 1.0 as aspect.
         c->mAspect = (!resolution.y ? 0.f : resolution.x / resolution.y);
+        c->mHorizontalFOV = 2.f * std::atan(std::tan(AI_DEG_TO_RAD(angle) * 0.5f) *
+                                            (c->mAspect == 0.f ? 1.f : c->mAspect));
         ++ppcChildren;
     }
 

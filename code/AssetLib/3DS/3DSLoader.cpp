@@ -434,11 +434,10 @@ void Discreet3DSImporter::ParseChunk(const char *name, unsigned int num) {
         aiQuaternion quat(camera->mLookAt, angle);
         camera->mUp = quat.GetMatrix() * aiVector3D(0.0, 1.0, 0.0);
 
-        // Read the lense angle
-        camera->mHorizontalFOV = AI_DEG_TO_RAD(mStream->GetF4());
-        if (camera->mHorizontalFOV < 0.001f) {
-            camera->mHorizontalFOV = float(AI_DEG_TO_RAD(45.f));
-        }
+        // Read the focal length of the lens, in millimeters: one of 50 sees 48 degrees
+        const float lens = mStream->GetF4();
+        const float fov = lens > 0.f ? 2400.f / lens : 0.f;
+        camera->mHorizontalFOV = AI_DEG_TO_RAD(fov > 0.f && fov < 180.f ? fov : 45.f);
 
         // Now check for further subchunks
         if (!bIsPrj) /* fixme */ {
@@ -466,11 +465,11 @@ void Discreet3DSImporter::ParseLightChunk() {
         light->mDirection.z = mStream->GetF4() - light->mPosition.z;
         light->mDirection.Normalize();
 
-        // Now the hotspot and falloff angles - in degrees
-        light->mAngleInnerCone = AI_DEG_TO_RAD(mStream->GetF4());
+        // Now the hotspot and falloff angles - in degrees, between opposite sides
+        light->mAngleInnerCone = 0.5f * AI_DEG_TO_RAD(mStream->GetF4());
 
         // FIX: the falloff angle is just an offset
-        light->mAngleOuterCone = light->mAngleInnerCone + AI_DEG_TO_RAD(mStream->GetF4());
+        light->mAngleOuterCone = light->mAngleInnerCone + 0.5f * AI_DEG_TO_RAD(mStream->GetF4());
         break;
 
         // intensity multiplier

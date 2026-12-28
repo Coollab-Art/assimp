@@ -2361,8 +2361,9 @@ void FBXExporter::WriteObjects () {
             break;
         case aiLightSource_SPOT:
             lnap.AddP70enum("LightType", 2);
-            lnap.AddP70numberA("InnerAngle", AI_RAD_TO_DEG(l->mAngleInnerCone));
-            lnap.AddP70numberA("OuterAngle", AI_RAD_TO_DEG(l->mAngleOuterCone));
+            // FBX's angles are between opposite sides of the cone.
+            lnap.AddP70numberA("InnerAngle", 2 * AI_RAD_TO_DEG(l->mAngleInnerCone));
+            lnap.AddP70numberA("OuterAngle", 2 * AI_RAD_TO_DEG(l->mAngleOuterCone));
             break;
         // TODO Assimp do not handle 'area' nor 'volume' lights, but FBX does.
         /*case aiLightSource_AREA:

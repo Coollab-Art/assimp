@@ -122,6 +122,12 @@ static void correctRootTransform(const aiScene *scene) {
                     forwardVec.x, forwardVec.y, forwardVec.z, 0.0f,
                     0.0f, 0.0f, 0.0f, 1.0f);
     scene->mRootNode->mTransformation *= mat;
+
+    // No node scales the lengths of a camera.
+    for (unsigned int i = 0; i < scene->mNumCameras; ++i) {
+        scene->mCameras[i]->mClipPlaneNear *= static_cast<float>(UnitScaleFactor);
+        scene->mCameras[i]->mClipPlaneFar *= static_cast<float>(UnitScaleFactor);
+    }
 }
 
 FBXConverter::FBXConverter(aiScene *out, const Document &doc, bool removeEmptyBones) :
@@ -427,8 +433,9 @@ void FBXConverter::ConvertLight(const Light &light, const std::string &orig_name
 
         case Light::Type_Spot:
             out_light->mType = aiLightSource_SPOT;
-            out_light->mAngleOuterCone = AI_DEG_TO_RAD(light.OuterAngle());
-            out_light->mAngleInnerCone = AI_DEG_TO_RAD(light.InnerAngle());
+            // FBX's angles are between opposite sides of the cone.
+            out_light->mAngleOuterCone = 0.5f * AI_DEG_TO_RAD(light.OuterAngle());
+            out_light->mAngleInnerCone = 0.5f * AI_DEG_TO_RAD(light.InnerAngle());
             break;
 
         case Light::Type_Area:
@@ -500,10 +507,10 @@ void FBXConverter::ConvertCamera(const Camera &cam, const std::string &orig_name
         float focal_length_mm = cam.FocalLength();
         ASSIMP_LOG_VERBOSE_DEBUG("FBX FOV unspecified. Computing from FilmWidth (", film_width_inches, "inches) and FocalLength (", focal_length_mm, "mm).");
         double half_fov_rad = std::atan2(film_width_inches * 25.4 * 0.5, focal_length_mm);
-        out_camera->mHorizontalFOV = static_cast<float>(half_fov_rad);
+        out_camera->mHorizontalFOV = static_cast<float>(2.0 * half_fov_rad);
     } else {
-        // FBX fov is full-view degrees. We want half-view radians.
-        out_camera->mHorizontalFOV = AI_DEG_TO_RAD(fov_deg) * 0.5f;
+        // FBX fov is full-view degrees. We want full-view radians.
+        out_camera->mHorizontalFOV = AI_DEG_TO_RAD(fov_deg);
     }
 
     out_camera->mClipPlaneNear = cam.NearPlane();

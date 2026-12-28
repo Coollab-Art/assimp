@@ -561,11 +561,12 @@ void ColladaExporter::WriteSpotLight(const aiLight *const light) {
             << light->mAttenuationQuadratic
             << "</quadratic_attenuation>" << endstr;
 
-    const ai_real fallOffAngle = AI_RAD_TO_DEG(light->mAngleInnerCone);
+    // Collada's angles are between opposite sides of the cone.
+    const ai_real fallOffAngle = 2 * AI_RAD_TO_DEG(light->mAngleInnerCone);
     mOutput << startstr << "<falloff_angle sid=\"fall_off_angle\">"
             << fallOffAngle
             << "</falloff_angle>" << endstr;
-    double temp = light->mAngleOuterCone - light->mAngleInnerCone;
+    double temp = 2 * (light->mAngleOuterCone - light->mAngleInnerCone);
 
     temp = std::cos(temp);
     temp = std::log(temp) / std::log(0.1);

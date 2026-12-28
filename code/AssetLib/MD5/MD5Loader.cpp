@@ -758,6 +758,9 @@ void MD5Importer::LoadMD5CameraFile() {
     mScene->mCameras = new aiCamera *[mScene->mNumCameras = 1];
     aiCamera *cam = mScene->mCameras[0] = new aiCamera();
     cam->mName = "<MD5Camera>";
+    // Doom 3's cameras look along +X, Z up.
+    cam->mLookAt = aiVector3D(1.f, 0.f, 0.f);
+    cam->mUp = aiVector3D(0.f, 0.f, 1.f);
 
     // FIXME: Fov is currently set to the first frame's value
     cam->mHorizontalFOV = AI_DEG_TO_RAD(frames.front().fFOV);
